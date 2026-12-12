@@ -1,0 +1,27 @@
+#!/bin/sh
+# Focus the workspace one step away numerically, wrapping within slots 1..$2.
+#
+# Hyprland has no selector that does this. `e+1`/`e-1` jump to the next
+# workspace that has windows in it, and `r+1`/`r-1` -- which do visit empty
+# workspaces -- walk straight off the end of the range (10 -> 11 -> 12), so
+# neither stays on the numbers. Compute the target slot here and go through
+# Omarchy's o.workspaces.focus, the same action as SUPER + 1..0: Omarchy gives
+# each monitor its own block of ten workspace ids, so slot 3 is id 3 on the
+# first monitor's block and 13 on the next one's.
+#
+# Usage: workspace-step <delta> [count]     delta is usually +1 or -1
+
+set -eu
+
+delta=${1:-1}
+count=${2:-10}
+
+current=$(hyprctl -j activeworkspace | jq -r .id)
+
+# The slot within the monitor's block, 1..10.
+slot=$(( (current - 1) % 10 + 1 ))
+
+# Shift into 1..count so the modulo wraps correctly for negative deltas.
+target=$(( (slot - 1 + delta + count) % count + 1 ))
+
+hyprctl dispatch "o.workspaces.focus($target)" >/dev/null

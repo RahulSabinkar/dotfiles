@@ -1,2 +1,9 @@
 *netrwhist
 .zcompdump
+
+# Omarchy writes timestamped backups beside configs it migrates.
+*.bak.*
+# Read by nothing since Omarchy moved idle, lock and night light into its shell.
+hypr/.config/hypr/hypridle.conf
+hypr/.config/hypr/hyprlock.conf
+hypr/.config/hypr/hyprsunset.conf

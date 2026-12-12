@@ -1,0 +1,83 @@
+#!/bin/bash
+# Keep the agents widget to the subscriptions this machine actually pays for,
+# and keep this machine's local pieces of it in place.
+#
+# Two jobs:
+#
+# 1. Every Omarchy update can ship new collectors (agy, opencode, openrouter,
+#    …). A provider the widget's settings do not mention defaults to *enabled*,
+#    and the update's own run of omarchy-agent-usage-update then writes a record
+#    for each one, so the panel grows cards nobody asked for. Prune after each
+#    update; the settings themselves live in shell.json, which migrations keep.
+#
+# 2. The Command Code and MiniMax Plus collectors, their shared lib, and their
+#    marks are ours: no package owns them, so they live under ~/.config and are
+#    linked into the package dirs. A reinstall that clears those dirs gets the
+#    links back.
+
+set -uo pipefail
+
+CONFIG="$HOME/.config/omarchy/shell.json"
+OMARCHY="${OMARCHY_PATH:-/usr/share/omarchy}"
+MANIFEST="$OMARCHY/shell/plugins/agents/manifest.json"
+# Add an id here to keep that provider's card; everything else is turned off.
+ALLOW='["claude","commandcode","minimax-plus"]'
+
+link_overlay() {
+  local src_dir=$1 dest_dir=$2 file dest
+  [[ -d $src_dir && -d $dest_dir ]] || return 0
+  for file in "$src_dir"/*; do
+    [[ -f $file ]] || continue
+    dest="$dest_dir/${file##*/}"
+    [[ -e $dest || -L $dest ]] && continue
+    ln -s "$file" "$dest" 2>/dev/null ||
+      sudo -n ln -s "$file" "$dest" 2>/dev/null ||
+      echo "agents-overlay: could not link $dest" >&2
+  done
+}
+
+link_overlay "$HOME/.config/omarchy/agents/collectors" "$OMARCHY/bin"
+link_overlay "$HOME/.config/omarchy/agents/assets" "$OMARCHY/shell/plugins/agents/assets"
+
+[[ -s $CONFIG && -s $MANIFEST ]] || exit 0
+
+widget=$(jq -r '
+  .bar.layout | to_entries[] | .value[]?
+  | objects | .id | select(test("(^|\\.)agents$"))
+' "$CONFIG" 2>/dev/null | head -1)
+[[ -n $widget ]] || exit 0
+
+# A provider exists once any of three places names it: the manifest's defaults,
+# a collector on disk, or the widget's own settings. The manifest alone misses
+# the ones this machine added (commandcode, minimax-plus), so take the union.
+ids=$(
+  {
+    jq -r '.barWidget.defaults.providers | keys[]' "$MANIFEST"
+    ls "$OMARCHY"/bin/omarchy-agent-usage-* 2>/dev/null |
+      sed -e 's|.*/omarchy-agent-usage-||' -e '/^update$/d'
+    jq -r --arg id "$widget" '
+      .bar.layout[]?[]? | objects | select(.id == $id)
+      | .providers | keys[]
+    ' "$CONFIG"
+  } | sort -u
+)
+
+providers=$(
+  printf '%s\n' "$ids" | jq -R . | jq -s \
+    --argjson allow "$ALLOW" '
+      reduce .[] as $id ({}; .[$id] = {enabled: ($allow | index($id) != null)})
+    '
+) || exit 0
+
+if ! omarchy bar set "$widget" providers "$providers" --json >/dev/null 2>&1; then
+  # No shell to ask (first boot, broken session): patch the file and let the
+  # next shell start read it.
+  tmp=$(mktemp)
+  jq --arg id "$widget" --argjson providers "$providers" '
+    .bar.layout |= with_entries(
+      .value |= map(if type == "object" and (.id // "") == $id
+                    then .providers = $providers else . end)
+    )
+  ' "$CONFIG" >"$tmp" && mv "$tmp" "$CONFIG"
+  omarchy restart shell >/dev/null 2>&1 || true
+fi

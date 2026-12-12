@@ -1,0 +1,31 @@
+#!/bin/sh
+# Dispatch one layout action in the token the active workspace's layout answers
+# to.
+#
+# Hyprland's layoutmsg names are per layout: dwindle, scrolling and master each
+# reject the others' with a hard error, so a single binding cannot name one.
+# Bind the action and let this pick the token for the layout in use.
+#
+# Usage: layout-msg <promote|togglesplit>
+
+set -eu
+
+action=${1:?usage: layout-msg <promote|togglesplit>}
+layout=$(hyprctl -j activeworkspace | jq -r .tiledLayout)
+
+case $action:$layout in
+  # DWM's zoom: swap with the master and keep the focus on the window that moved.
+  promote:master) msg="swapwithmaster master" ;;
+  # Dwindle has no master, so the nearest thing is becoming the tree's root.
+  promote:dwindle) msg="movetoroot" ;;
+  # Scrolling promotes by giving the window a column of its own.
+  promote:scrolling) msg="promote" ;;
+  # Dwindle's split is the node's orientation. Scrolling's is whether a window
+  # shares a column with its neighbour or stands in one of its own.
+  togglesplit:dwindle) msg="togglesplit" ;;
+  togglesplit:scrolling) msg="consume_or_expel next" ;;
+  # Monocle has neither a split nor a master to promote to, so leave the key quiet.
+  *) exit 0 ;;
+esac
+
+hyprctl dispatch "hl.dsp.layout(\"$msg\")" >/dev/null

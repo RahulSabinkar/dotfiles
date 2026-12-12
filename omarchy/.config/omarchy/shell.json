@@ -1,0 +1,188 @@
+{
+  "bar": {
+    "background": "none",
+    "layout": {
+      "center": [
+        {
+          "format": "dddd HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
+          "verticalFormat": "HH\n—\nmm"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "cities": [
+            {
+              "name": "Kolkata",
+              "zone": "Asia/Kolkata"
+            },
+            {
+              "name": "Tokyo",
+              "zone": "Asia/Tokyo"
+            },
+            {
+              "name": "Los Angeles",
+              "zone": "America/Los_Angeles"
+            },
+            {
+              "name": "New York",
+              "zone": "America/New_York"
+            },
+            {
+              "name": "London",
+              "zone": "Europe/London"
+            }
+          ],
+          "id": "omarchy.elsewhen"
+        },
+        {
+          "id": "omarchy.weather"
+        },
+        {
+          "id": "omarchy.system-update"
+        }
+      ],
+      "left": [
+        {
+          "id": "omarchy.menu"
+        },
+        {
+          "id": "ray.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.tray"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "hakatamike.usb-storage"
+        },
+        {
+          "id": "omarchy.tailscale"
+        },
+        {
+          "id": "omarchy.agents",
+          "providers": {
+            "agy": {
+              "enabled": false
+            },
+            "claude": {
+              "enabled": true
+            },
+            "codex": {
+              "enabled": false
+            },
+            "commandcode": {
+              "enabled": true
+            },
+            "copilot": {
+              "enabled": false
+            },
+            "cursor": {
+              "enabled": false
+            },
+            "deepseek": {
+              "enabled": false
+            },
+            "devin": {
+              "enabled": false
+            },
+            "fireworks": {
+              "enabled": false
+            },
+            "grok": {
+              "enabled": false
+            },
+            "grokbot": {
+              "enabled": false
+            },
+            "hermes": {
+              "enabled": false
+            },
+            "kimchi": {
+              "enabled": false
+            },
+            "kimi": {
+              "enabled": false
+            },
+            "local": {
+              "enabled": false
+            },
+            "minimax": {
+              "enabled": false
+            },
+            "minimax-plus": {
+              "enabled": true
+            },
+            "muse": {
+              "enabled": false
+            },
+            "ollama": {
+              "enabled": false
+            },
+            "opencode": {
+              "enabled": false
+            },
+            "openrouter": {
+              "enabled": false
+            },
+            "qwen": {
+              "enabled": false
+            },
+            "synthetic": {
+              "enabled": false
+            },
+            "vibe": {
+              "enabled": false
+            },
+            "zai": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.power"
+        }
+      ],
+      "tray": []
+    },
+    "position": "top"
+  },
+  "dock": {
+    "visibility": "hidden"
+  },
+  "idle": {
+    "screensaver": 900,
+    "lock": 1800
+  },
+  "plugins": [
+    {
+      "id": "io.voxtype.settings"
+    }
+  ],
+  "version": 1
+}
